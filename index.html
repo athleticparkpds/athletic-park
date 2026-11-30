@@ -1,11 +1,96 @@
-<artifact id="athletic-park-sorteio-app" type="html" title="Athletic Park Sorteio - App Real">
+<artifact id="athletic-park-manifest" type="code" title="manifest.json" language="json">
+{
+  "name": "Athletic Park",
+  "short_name": "Athletic Park",
+  "description": "App de sorteio de times, presença e ranking para peladas",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/RVXstJxL/Screenshot-20261114-094056-Whats-App.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://i.postimg.cc/RVXstJxL/Screenshot-20261114-094056-Whats-App.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
+</artifact>
+
+<artifact id="athletic-park-sw" type="code" title="sw.js (Service Worker)" language="javascript">
+const CACHE_NAME = 'athletic-park-v1';
+const CORE_ASSETS = [
+  '/',
+  '/index.html',
+  '/manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request)
+      .then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((response) => {
+            const copy = response.clone();
+            if (response.ok && new URL(event.request.url).origin === location.origin) {
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+          })
+          .catch(() => {
+            if (event.request.mode === 'navigate') {
+              return caches.match('/index.html');
+            }
+          });
+      })
+  );
+});
+</artifact>
+
+<artifact id="athletic-park-index-pwa" type="html" title="Athletic Park - PWA Instalável">
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Athletic Park</title>
+  
+  <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#1e3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Athletic Park">
+  <link rel="manifest" href="/manifest.json">
+  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
@@ -29,7 +114,7 @@
     .historico-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px; margin:8px 0; background:#fff; border:1px solid #e2e8f0; border-radius:10px; flex-wrap:wrap; }
     .btn-excluir-data { background:#fee2e2; color:#b91c1c; border:2px solid #b91c1c; border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; width:auto; margin:0; white-space:nowrap; font-weight:600; flex-shrink:0; }
     .btn-excluir-data:hover { background:#fecaca; }
-    .netlify-badge, #netlify-badge, [data-netlify="true"], .netlify-button, footer[class*="netlify"], #netlify-redirect, .netlify-banner, div[id*="netlify"], .netlify-fingerprint, #nf-banner, .nf-banner, [class*="powered"], [id*="Powered"], [class*="Powered"], [id*="powered"] { display: none !important; visibility: hidden !important; opacity: 0 !important; height: 0 !important; overflow: hidden !important; }
+    .netlify-badge, #netlify-badge, [data-netlify="true"], .netlify-button, footer[class*="netlify"], #netlify-redirect, .netlify-banner, div[id*="netlify"], .netlify-fingerprint, #nf-banner, .nf-banner, [class*="powered"], [id*="Powered"], [id*="powered"] { display: none !important; visibility: hidden !important; opacity: 0 !important; height: 0 !important; overflow: hidden !important; }
     @media (max-width: 480px) { .container { box-shadow: none; } }
   </style>
 </head>
@@ -569,7 +654,16 @@
     setTimeout(removerBadgeNetlify, 5000);
     const observer = new MutationObserver(removerBadgeNetlify);
     observer.observe(document.body, { childList: true, subtree: true });
+
+    // ========== REGISTRO DO SERVICE WORKER (PWA) ==========
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('Service Worker registrado com sucesso!'))
+        .catch(err => console.log('Erro ao registrar Service Worker:', err));
+    }
   </script>
 </body>
 </html>
 </artifact>
+
+---
