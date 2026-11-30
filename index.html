@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Athletic Park</title>
   
-  <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#1e3a5f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,48 +12,109 @@
   <link rel="manifest" href="/manifest.json">
   
   <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-sec: #64748b;
+      --primary: #1e3a5f;
+      --primary-light: #dbeafe;
+      --danger: #fee2e2;
+      --danger-text: #b91c1c;
+      --border: #e2e8f0;
+      --shadow: rgba(0,0,0,0.1);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --text-sec: #94a3b8;
+      --primary: #3b82f6;
+      --primary-light: #1e3a5f;
+      --danger: #450a0a;
+      --danger-text: #fca5a5;
+      --border: #334155;
+      --shadow: rgba(0,0,0,0.4);
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
-    .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+    .container { max-width: 480px; margin: 0 auto; background: var(--card); min-height: 100vh; box-shadow: 0 0 20px var(--shadow); transition: background 0.3s; }
     .screen { display: none; padding: 20px; padding-bottom: 80px; }
     .screen.active { display: block; }
-    h2 { margin-bottom: 16px; color: #1e3a5f; }
-    input, select, button { width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 15px; margin-bottom: 10px; border: 1px solid #cbd5e1; }
-    button { border: none; cursor: pointer; font-weight: 600; }
-    .btn-primary { background: #1e3a5f; color: #fff; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    textarea { width: 100%; min-height: 60px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 10px; font-size: 14px; }
-    .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; padding: 8px 0; z-index: 100; }
-    .nav button { background: none; color: #64748b; margin: 0; padding: 8px 0; font-size: 12px; border-radius: 8px; }
-    .nav button.active { color: #1e3a5f; font-weight: 600; }
-    .jogador { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
-    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+    h2 { margin-bottom: 16px; color: var(--primary); }
+    h3 { margin: 12px 0 8px; color: var(--primary); font-size: 16px; }
+    input, select, button, textarea { width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 15px; margin-bottom: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    button { border: none; cursor: pointer; font-weight: 600; transition: transform 0.1s; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: var(--danger-text); }
+    .btn-secondary { background: var(--primary-light); color: var(--primary); }
+    textarea { min-height: 60px; }
+    .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; padding: 8px 0; z-index: 100; overflow-x: auto; }
+    .nav button { background: none; color: var(--text-sec); margin: 0; padding: 8px 12px; font-size: 12px; border-radius: 8px; white-space: nowrap; }
+    .nav button.active { color: var(--primary); font-weight: 600; }
+    .jogador { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .team-box { background: #f8fafc; border-radius: 12px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #1e3a5f; }
-    .logo-header { display:block; margin:20px auto 12px; width:120px; height:120px; object-fit:contain; border-radius:50%; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
-    .historico-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px; margin:8px 0; background:#fff; border:1px solid #e2e8f0; border-radius:10px; flex-wrap:wrap; }
-    .btn-excluir-data { background:#fee2e2; color:#b91c1c; border:2px solid #b91c1c; border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; width:auto; margin:0; white-space:nowrap; font-weight:600; flex-shrink:0; }
-    .btn-excluir-data:hover { background:#fecaca; }
-    .netlify-badge, #netlify-badge, [data-netlify="true"], .netlify-button, footer[class*="netlify"], #netlify-redirect, .netlify-banner, div[id*="netlify"], .netlify-fingerprint, #nf-banner, .nf-banner, [class*="powered"], [id*="Powered"], [id*="powered"] { display: none !important; visibility: hidden !important; opacity: 0 !important; height: 0 !important; overflow: hidden !important; }
+    .team-box { background: var(--bg); border-radius: 12px; padding: 14px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+    .logo-header { display:block; margin:20px auto 12px; width:120px; height:120px; object-fit:contain; border-radius:50%; box-shadow:0 4px 12px var(--shadow); }
+    .historico-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px; margin:8px 0; background:var(--card); border:1px solid var(--border); border-radius:10px; flex-wrap:wrap; }
+    .btn-excluir-data { background:var(--danger); color:var(--danger-text); border:2px solid var(--danger-text); border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; width:auto; margin:0; white-space:nowrap; font-weight:600; flex-shrink:0; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:var(--primary); color:#fff; }
+    .top-bar h1 { font-size:18px; }
+    .top-bar button { width:auto; background:none; color:#fff; font-size:20px; padding:4px 8px; margin:0; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; background:var(--primary-light); color:var(--primary); }
+    
+    /* Animação de roleta */
+    @keyframes shuffle {
+      0% { transform: translateX(-100%); opacity: 0; }
+      50% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .roleta-anim { animation: shuffle 0.3s ease-in-out; }
+    .pop-anim { animation: pop 0.4s ease-out; }
+    .loading-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:999; color:#fff; font-size:24px; flex-direction:column; gap:16px; }
+    .spinner { width:50px; height:50px; border:4px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .chart-bar { height: 20px; background: var(--primary); border-radius: 4px; transition: width 0.5s; margin: 4px 0; }
+    .chart-row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+    .chart-label { width:100px; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .chart-value { font-size:12px; color:var(--text-sec); width:40px; }
+    
+    .placar-input { display:flex; gap:8px; align-items:center; margin:8px 0; }
+    .placar-input input { width:60px; text-align:center; margin:0; }
+    
     @media (max-width: 480px) { .container { box-shadow: none; } }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Top Bar -->
+    <div class="top-bar" id="top-bar" style="display:none;">
+      <h1>⚽ Athletic Park</h1>
+      <button onclick="toggleDarkMode()" id="dark-btn">🌙</button>
+    </div>
+
     <!-- Login -->
     <div id="login-screen" class="screen active">
-      <img src="https://i.postimg.cc/RVXstJxL/Screenshot-20261114-094056-Whats-App.jpg" alt="Logo Athletic Park" class="logo-header">
+      <img src="https://i.postimg.cc/RVXstJxL/Screenshot-20261114-094056-Whats-App.jpg" alt="Logo" class="logo-header">
       <h2 style="text-align:center; margin-top:0;">Athletic Park</h2>
-      <p style="text-align:center; color:#64748b; font-size:13px; margin-bottom:24px;">Login com Google para continuar</p>
+      <p style="text-align:center; color:var(--text-sec); font-size:13px; margin-bottom:24px;">Login com Google para continuar</p>
       <button onclick="loginGoogle()" class="btn-primary">🔑 Entrar com Google</button>
-      <p id="login-msg" style="text-align:center; margin-top:12px; font-size:12px; color:#b91c1c;"></p>
+      <p id="login-msg" style="text-align:center; margin-top:12px; font-size:12px; color:var(--danger-text);"></p>
     </div>
 
     <!-- Home -->
     <div id="home-screen" class="screen">
       <h2>🏠 Início</h2>
-      <div id="resumo-card" style="background:#f8fafc; border-radius:12px; padding:16px; margin-bottom:16px;"></div>
+      <div id="resumo-card" style="background:var(--bg); border-radius:12px; padding:16px; margin-bottom:16px;"></div>
       <button onclick="show('sorteio-screen')" class="btn-primary">🎲 Sortear Times</button>
+      <button onclick="show('campeonato-screen')" class="btn-secondary" style="margin-top:8px;">🏆 Campeonato</button>
     </div>
 
     <!-- Jogadores -->
@@ -68,6 +128,14 @@
     <div id="add-jogador-screen" class="screen">
       <h2 id="add-jogador-titulo">➕ Novo Jogador</h2>
       <input type="text" id="novo-nome" placeholder="Nome">
+      <select id="novo-posicao">
+        <option value="goleiro">🧤 Goleiro</option>
+        <option value="zagueiro">🛡️ Zagueiro</option>
+        <option value="lateral">🏃 Lateral</option>
+        <option value="meia" selected>⚽ Meio-campo</option>
+        <option value="atacante">🎯 Atacante</option>
+        <option value="versatil">🔄 Versátil</option>
+      </select>
       <input type="file" id="novo-foto" accept="image/*" style="padding:8px;">
       <select id="novo-nota">
         <option value="5">5 - Craque</option>
@@ -76,6 +144,7 @@
         <option value="2">2 - Fraquinho</option>
         <option value="1">1 - Iniciante</option>
       </select>
+      <input type="text" id="novo-obs" placeholder="Observação (ex: lesionado, não joga quarta...)">
       <button id="add-jogador-btn" onclick="adicionarJogador()" class="btn-primary">Salvar</button>
       <button onclick="show('jogadores-screen')" class="btn-danger">Cancelar</button>
     </div>
@@ -88,30 +157,14 @@
         <option value="equilibrado">Equilibrado (por nota)</option>
       </select>
       <select id="quantos-por-time">
-        <option value="1">1 jogador por time</option>
-        <option value="2">2 por time</option>
-        <option value="3">3 por time</option>
-        <option value="4">4 por time</option>
-        <option value="5">5 por time</option>
-        <option value="6">6 por time</option>
-        <option value="7">7 por time</option>
-        <option value="8">8 por time</option>
-        <option value="9">9 por time</option>
-        <option value="10">10 por time</option>
-        <option value="11">11 por time</option>
-        <option value="12">12 por time</option>
-        <option value="13">13 por time</option>
-        <option value="14">14 por time</option>
-        <option value="15">15 por time</option>
-        <option value="16">16 por time</option>
-        <option value="17">17 por time</option>
-        <option value="18">18 por time</option>
-        <option value="19">19 por time</option>
-        <option value="20">20 por time</option>
+        <option value="1">1 por time</option><option value="2">2 por time</option><option value="3">3 por time</option>
+        <option value="4">4 por time</option><option value="5">5 por time</option><option value="6">6 por time</option>
+        <option value="7">7 por time</option><option value="8">8 por time</option><option value="9">9 por time</option>
+        <option value="10">10 por time</option><option value="11">11 por time</option>
       </select>
       <button onclick="sortearTimes()" class="btn-primary">🎲 Sortear</button>
       <div id="resultado-sorteio" style="margin-top:16px;"></div>
-      <button onclick="mostrarPresenca()" class="btn-primary" style="margin-top:12px;">✅ Marcar presença (domingo)</button>
+      <button onclick="mostrarPresenca()" class="btn-primary" style="margin-top:12px;">✅ Marcar presença</button>
       <div id="presenca-container" style="margin-top:12px;display:none;"></div>
     </div>
 
@@ -120,34 +173,19 @@
       <h2>📊 Ranking</h2>
       <div id="rank-frequencia"></div>
       <div id="rank-nivel" style="margin-top:16px;"></div>
+      <h3 style="margin-top:20px;">📈 Evolução de Frequência</h3>
+      <div id="chart-evolucao"></div>
     </div>
 
     <!-- Festival -->
     <div id="festival-screen" class="screen">
       <h2>🎉 Festival Mensal</h2>
-      <p style="font-size:13px; color:#64748b; margin-bottom:12px;">Selecione os participantes e sorteie times equilibrados para o festival.</p>
+      <p style="font-size:13px; color:var(--text-sec); margin-bottom:12px;">Selecione os participantes e sorteie times equilibrados.</p>
       <div id="lista-festival"></div>
-      <select id="festival-por-time" style="margin-top:12px;">
-        <option value="1">1 jogador por time</option>
-        <option value="2">2 por time</option>
-        <option value="3">3 por time</option>
-        <option value="4">4 por time</option>
-        <option value="5" selected>5 por time</option>
-        <option value="6">6 por time</option>
-        <option value="7">7 por time</option>
-        <option value="8">8 por time</option>
-        <option value="9">9 por time</option>
-        <option value="10">10 por time</option>
-        <option value="11">11 por time</option>
-        <option value="12">12 por time</option>
-        <option value="13">13 por time</option>
-        <option value="14">14 por time</option>
-        <option value="15">15 por time</option>
-        <option value="16">16 por time</option>
-        <option value="17">17 por time</option>
-        <option value="18">18 por time</option>
-        <option value="19">19 por time</option>
-        <option value="20">20 por time</option>
+      <select id="festival-por-time">
+        <option value="2">2 por time</option><option value="3">3 por time</option><option value="4">4 por time</option>
+        <option value="5" selected>5 por time</option><option value="6">6 por time</option><option value="7">7 por time</option>
+        <option value="8">8 por time</option><option value="9">9 por time</option><option value="10">10 por time</option>
       </select>
       <button onclick="sorteioFestival()" class="btn-primary">🎲 Sortear Festival</button>
       <div id="resultado-festival" style="margin-top:12px;"></div>
@@ -156,37 +194,43 @@
     <!-- Rachão -->
     <div id="racha-screen" class="screen">
       <h2>🏃 Rachão</h2>
-      <p style="font-size:13px; color:#64748b; margin-bottom:12px;">Sorteio livre, sem vínculo com a lista de jogadores.</p>
+      <p style="font-size:13px; color:var(--text-sec); margin-bottom:12px;">Sorteio livre, sem vínculo com a lista.</p>
       <div style="display:flex; gap:8px;">
         <input type="text" id="racha-nome" placeholder="Nome do jogador" style="flex:1;">
         <button onclick="addRachaName()" style="width:auto; padding:0 16px;">➕</button>
       </div>
       <div id="lista-racha" style="margin-top:12px;"></div>
-      <select id="racha-por-time" style="margin-top:16px;">
-        <option value="1">1 por time</option>
-        <option value="2">2 por time</option>
-        <option value="3">3 por time</option>
-        <option value="4">4 por time</option>
-        <option value="5">5 por time</option>
-        <option value="6">6 por time</option>
-        <option value="7">7 por time</option>
-        <option value="8">8 por time</option>
-        <option value="9">9 por time</option>
-        <option value="10">10 por time</option>
-        <option value="11">11 por time</option>
-        <option value="12">12 por time</option>
-        <option value="13">13 por time</option>
-        <option value="14">14 por time</option>
-        <option value="15">15 por time</option>
-        <option value="16">16 por time</option>
-        <option value="17">17 por time</option>
-        <option value="18">18 por time</option>
-        <option value="19">19 por time</option>
-        <option value="20">20 por time</option>
+      <select id="racha-por-time">
+        <option value="2">2 por time</option><option value="3">3 por time</option><option value="4">4 por time</option>
+        <option value="5" selected>5 por time</option><option value="6">6 por time</option>
       </select>
       <button onclick="sortearRacha()" class="btn-primary" style="margin-top:8px;">🎲 Sortear Rachão</button>
       <div id="resultado-racha" style="margin-top:12px;"></div>
       <button onclick="limparRacha()" class="btn-danger" style="margin-top:12px;">🔄 Limpar tudo</button>
+    </div>
+
+    <!-- Campeonato -->
+    <div id="campeonato-screen" class="screen">
+      <h2>🏆 Campeonato</h2>
+      <div id="tabela-campeonato"></div>
+      <h3>⚽ Registrar Placar</h3>
+      <div id="placar-form"></div>
+      <h3>⭐ MVP da Rodada</h3>
+      <div id="mvp-form"></div>
+      <h3>📋 Últimas Rodadas</h3>
+      <div id="lista-rodadas"></div>
+    </div>
+
+    <!-- Ajustes -->
+    <div id="ajustes-screen" class="screen">
+      <h2>⚙️ Ajustes</h2>
+      <button onclick="exportarJSON()" class="btn-secondary">📥 Exportar dados (JSON)</button>
+      <button onclick="exportarCSV()" class="btn-secondary">📊 Exportar dados (CSV)</button>
+      <label style="display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border);">
+        <input type="checkbox" id="notif-domingo" onchange="toggleNotificacao()">
+        <span>Lembrete de domingo às 9h</span>
+      </label>
+      <button onclick="sair()" class="btn-danger" style="margin-top:20px;">🚪 Sair da conta</button>
     </div>
   </div>
 
@@ -198,8 +242,9 @@
     <button onclick="show('ranking-screen')">📊</button>
     <button onclick="show('festival-screen')">🎉</button>
     <button onclick="show('racha-screen')">🏃</button>
+    <button onclick="show('campeonato-screen')">🏆</button>
+    <button onclick="show('ajustes-screen')">⚙️</button>
   </nav>
-
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -223,7 +268,21 @@
     let usuarios = {};
     let user = null;
     let editandoNome = null;
+    let historicoSorteios = [];
+    let rodadasCampeonato = [];
     function esc(s){ return String(s).replace(/['\\]/g, "\\$&"); }
+
+    // ========== MODO ESCURO ==========
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark ? '1' : '0');
+      document.getElementById('dark-btn').textContent = isDark ? '☀️' : '🌙';
+    }
+    if (localStorage.getItem('darkMode') === '1') {
+      document.body.classList.add('dark');
+      document.getElementById('dark-btn').textContent = '☀️';
+    }
 
     // ========== LOGIN ==========
     function loginGoogle() {
@@ -231,6 +290,7 @@
       auth.signInWithPopup(provider).then((result) => {
         user = result.user;
         document.getElementById('login-msg').textContent = '';
+        document.getElementById('top-bar').style.display = 'flex';
         carregarDados();
         show('home-screen');
       }).catch(err => {
@@ -238,13 +298,23 @@
       });
     }
 
+    function sair() {
+      auth.signOut().then(() => {
+        user = null;
+        document.getElementById('top-bar').style.display = 'none';
+        show('login-screen');
+      });
+    }
+
     // ========== NAVEGAÇÃO ==========
     function show(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
-      const map = { 'home-screen':0, 'jogadores-screen':1, 'sorteio-screen':2, 'ranking-screen':3, 'festival-screen':4, 'racha-screen':5 };
+      const map = { 'home-screen':0, 'jogadores-screen':1, 'sorteio-screen':2, 'ranking-screen':3, 'festival-screen':4, 'racha-screen':5, 'campeonato-screen':6, 'ajustes-screen':7 };
       document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
       if (screenId in map) document.querySelectorAll('.nav button')[map[screenId]].classList.add('active');
+      if (screenId === 'campeonato-screen') renderCampeonato();
+      if (screenId === 'ranking-screen') renderGraficoEvolucao();
     }
 
     // ========== DADOS DO FIRESTORE ==========
@@ -254,12 +324,25 @@
         usuarios = {};
         snapshot.forEach(doc => {
           const data = doc.data();
-          usuarios[doc.id] = { nota: data.nota || 3, foto: data.foto || null, freq: data.freq || 0, datas: data.datas || [] };
+          usuarios[doc.id] = { 
+            nota: data.nota || 3, 
+            foto: data.foto || null, 
+            posicao: data.posicao || 'meia',
+            obs: data.obs || '',
+            freq: data.freq || 0, 
+            datas: data.datas || [] 
+          };
         });
         renderHome();
         renderJogadores();
         renderRanking();
         renderFestival();
+      });
+      db.collection('historico').doc('sorteios').onSnapshot(doc => {
+        if (doc.exists) historicoSorteios = doc.data().lista || [];
+      });
+      db.collection('historico').doc('rodadas').onSnapshot(doc => {
+        if (doc.exists) rodadasCampeonato = doc.data().lista || [];
       });
     }
 
@@ -269,17 +352,25 @@
         <p><strong>Bem-vindo, ${user?.displayName || 'Jogador'}!</strong></p>
         <p style="margin-top:8px;">Jogadores cadastrados: <strong>${Object.keys(usuarios).length}</strong></p>
         <p>Presenças marcadas: <strong>${Object.values(usuarios).reduce((s,j) => s + j.datas.length, 0)}</strong></p>
+        <p>Sorteios realizados: <strong>${historicoSorteios.length}</strong></p>
       `;
     }
 
     function renderJogadores() {
       let html = '';
       for (const [nome, info] of Object.entries(usuarios)) {
+        const posicoes = {goleiro:'🧤', zagueiro:'🛡️', lateral:'🏃', meia:'⚽', atacante:'🎯', versatil:'🔄'};
         html += `<div class="jogador">
           <div class="avatar">${info.foto ? '<img src="'+info.foto+'">' : '👤'}</div>
-          <div style="flex:1;"><strong>${nome}</strong><br>${'⭐'.repeat(info.nota)}${'☆'.repeat(5-info.nota)} <small>(${info.datas.length}x)</small></div>
-          <button onclick="editarJogador('${esc(nome)}')" style="width:auto;padding:6px 10px;background:#dbeafe;color:#1e3a5f;margin:0;font-size:12px;">✏️</button>
-          <button onclick="excluirJogador('${esc(nome)}')" style="width:auto;padding:6px 10px;background:#fee2e2;color:#b91c1c;margin:0;font-size:12px;">🗑️</button>
+          <div style="flex:1;">
+            <strong>${nome}</strong><br>
+            <span class="badge">${posicoes[info.posicao] || '⚽'} ${info.posicao}</span>
+            ${'⭐'.repeat(info.nota)}${'☆'.repeat(5-info.nota)} 
+            <small>(${info.datas.length}x)</small>
+            ${info.obs ? '<br><small style="color:var(--text-sec);">📝 '+info.obs+'</small>' : ''}
+          </div>
+          <button onclick="editarJogador('${esc(nome)}')" style="width:auto;padding:6px 10px;background:var(--primary-light);color:var(--primary);margin:0;font-size:12px;">✏️</button>
+          <button onclick="excluirJogador('${esc(nome)}')" style="width:auto;padding:6px 10px;background:var(--danger);color:var(--danger-text);margin:0;font-size:12px;">🗑️</button>
         </div>`;
       }
       document.getElementById('lista-jogadores').innerHTML = html || '<p>Nenhum jogador ainda.</p>';
@@ -292,18 +383,34 @@
       document.getElementById('rank-nivel').innerHTML = '<h3>⭐ Nível</h3>' + porNota.map(([n,i], idx) => `<p>${idx+1}. ${n} — ${'⭐'.repeat(i.nota)}</p>`).join('');
     }
 
-    function renderFestival() {
-      const frequentes = Object.entries(usuarios).filter(([n,i]) => i.datas.length >= 1);
-      document.getElementById('lista-festival').innerHTML = frequentes.map(([n,i]) => `<label><input type="checkbox" value="${n}" checked> ${n} (${i.datas.length}x)</label><br>`).join('');
+    function renderGraficoEvolucao() {
+      const div = document.getElementById('chart-evolucao');
+      const porFreq = Object.entries(usuarios).sort((a,b) => b[1].datas.length - a[1].datas.length);
+      if (porFreq.length === 0) { div.innerHTML = '<p style="color:var(--text-sec);">Sem dados.</p>'; return; }
+      const max = Math.max(...porFreq.map(([n,i]) => i.datas.length));
+      div.innerHTML = porFreq.map(([n,i]) => {
+        const pct = max > 0 ? (i.datas.length / max * 100) : 0;
+        return `<div class="chart-row">
+          <span class="chart-label">${n}</span>
+          <div class="chart-bar" style="width:${pct}%;"></div>
+          <span class="chart-value">${i.datas.length}x</span>
+        </div>`;
+      }).join('');
     }
 
+    function renderFestival() {
+      const frequentes = Object.entries(usuarios).filter(([n,i]) => i.datas.length >= 1);
+      document.getElementById('lista-festival').innerHTML = frequentes.map(([n,i]) => `<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);"><input type="checkbox" value="${esc(n)}" checked> ${n} (${i.datas.length}x)</label>`).join('');
+    }
     // ========== JOGADORES (Firestore) ==========
     function editarJogador(nome) {
       editandoNome = nome;
       document.getElementById('add-jogador-titulo').textContent = '✏️ Editar Jogador';
       document.getElementById('novo-nome').value = nome;
       document.getElementById('novo-nome').readOnly = true;
+      document.getElementById('novo-posicao').value = usuarios[nome]?.posicao || 'meia';
       document.getElementById('novo-nota').value = String(usuarios[nome]?.nota || 3);
+      document.getElementById('novo-obs').value = usuarios[nome]?.obs || '';
       document.getElementById('novo-foto').value = '';
       document.getElementById('add-jogador-btn').textContent = 'Atualizar';
       show('add-jogador-screen');
@@ -319,12 +426,16 @@
     function adicionarJogador() {
       const nome = editandoNome || document.getElementById('novo-nome').value.trim();
       const nota = parseInt(document.getElementById('novo-nota').value);
+      const posicao = document.getElementById('novo-posicao').value;
+      const obs = document.getElementById('novo-obs').value.trim();
       const file = document.getElementById('novo-foto').files[0];
       if (!nome) return alert('Digite o nome.');
       
       const salvarNoFirestore = (fotoBase64) => {
         db.collection('jogadores').doc(nome).set({
           nota: nota,
+          posicao: posicao,
+          obs: obs,
           foto: fotoBase64 !== null ? fotoBase64 : (editandoNome ? (usuarios[nome]?.foto || null) : null),
           datas: editandoNome ? (usuarios[nome]?.datas || []) : []
         }).then(() => {
@@ -333,6 +444,7 @@
           document.getElementById('novo-nome').value = '';
           document.getElementById('novo-nome').readOnly = false;
           document.getElementById('novo-foto').value = '';
+          document.getElementById('novo-obs').value = '';
           document.getElementById('add-jogador-btn').textContent = 'Salvar';
           show('jogadores-screen');
         }).catch(err => alert('Erro ao salvar: ' + err.message));
@@ -361,57 +473,78 @@
       }
     }
 
-    // ========== SORTEIO ==========
+    // ========== SORTEIO COM ANIMAÇÃO + WHATSAPP ==========
+    let ultimoSorteio = null;
+
     function sortearTimes() {
       const tipo = document.getElementById('tipo-sorteio').value;
       const porTime = parseInt(document.getElementById('quantos-por-time').value);
-      const lista = Object.entries(usuarios).map(([nome, info]) => ({nome, nota: info.nota}));
+      const lista = Object.entries(usuarios).map(([nome, info]) => ({nome, nota: info.nota, posicao: info.posicao}));
       if (lista.length < 2) return alert('Cadastre pelo menos 2 jogadores.');
       
-      let times = [];
-      if (tipo === 'aleatorio') {
-        for (let i = lista.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [lista[i], lista[j]] = [lista[j], lista[i]];
-        }
-        for (let i = 0; i < lista.length; i += porTime) times.push(lista.slice(i, i + porTime));
-      } else {
-        const ordenados = [...lista].sort((a,b) => b.nota - a.nota);
-        const nTimes = Math.ceil(lista.length / porTime);
-        times = Array.from({length: nTimes}, () => []);
-        ordenados.forEach((j, idx) => times[idx % nTimes].push(j));
-      }
+      // Mostra animação de roleta
+      const overlay = document.createElement('div');
+      overlay.className = 'loading-overlay';
+      overlay.innerHTML = '<div class="spinner"></div><div>Sorteando...</div>';
+      document.body.appendChild(overlay);
       
-      let html = '';
-      times.forEach((t, i) => {
-        const media = (t.reduce((s,j) => s + j.nota, 0) / t.length).toFixed(1);
-        html += `<div class="team-box"><strong>Time ${String.fromCharCode(65+i)}</strong> <small>(média ${media})</small><br>`;
-        html += t.map(j => `• ${j.nome} ${'⭐'.repeat(j.nota)}`).join('<br>');
-        html += '</div>';
-      });
-      document.getElementById('resultado-sorteio').innerHTML = html;
+      setTimeout(() => {
+        let times = [];
+        if (tipo === 'aleatorio') {
+          for (let i = lista.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lista[i], lista[j]] = [lista[j], lista[i]];
+          }
+          for (let i = 0; i < lista.length; i += porTime) times.push(lista.slice(i, i + porTime));
+        } else {
+          const ordenados = [...lista].sort((a,b) => b.nota - a.nota);
+          const nTimes = Math.ceil(lista.length / porTime);
+          times = Array.from({length: nTimes}, () => []);
+          ordenados.forEach((j, idx) => times[idx % nTimes].push(j));
+        }
+        
+        ultimoSorteio = times;
+        let html = '';
+        times.forEach((t, i) => {
+          const media = (t.reduce((s,j) => s + j.nota, 0) / t.length).toFixed(1);
+          html += `<div class="team-box pop-anim"><strong>Time ${String.fromCharCode(65+i)}</strong> <small>(média ${media})</small><br>`;
+          html += t.map(j => `• ${j.nome} ${'⭐'.repeat(j.nota)} <small>(${j.posicao})</small>`).join('<br>');
+          html += '</div>';
+        });
+        html += `<button onclick="compartilharWhatsApp()" class="btn-secondary" style="margin-top:8px;">📱 Compartilhar no WhatsApp</button>`;
+        html += `<button onclick="salvarSorteio()" class="btn-secondary" style="margin-top:8px;">💾 Salvar no histórico</button>`;
+        document.getElementById('resultado-sorteio').innerHTML = html;
+        overlay.remove();
+      }, 1200);
     }
 
-    function sorteioFestival() {
-      const selecionados = [...document.querySelectorAll('#lista-festival input:checked')].map(cb => cb.value);
-      if (selecionados.length < 2) return alert('Selecione pelo menos 2.');
-      const porTime = parseInt(document.getElementById('festival-por-time').value);
-      const lista = selecionados.map(n => ({nome: n, nota: usuarios[n].nota}));
-      const ordenados = [...lista].sort((a,b) => b.nota - a.nota);
-      const nTimes = Math.ceil(lista.length / porTime);
-      const times = Array.from({length: nTimes}, () => []);
-      ordenados.forEach((j, idx) => times[idx % nTimes].push(j));
-      let html = '';
-      times.forEach((t, i) => {
-        const media = (t.reduce((s,j) => s + j.nota, 0) / t.length).toFixed(1);
-        html += `<div class="team-box"><strong>Time ${String.fromCharCode(65+i)}</strong> <small>(média ${media})</small><br>`;
-        html += t.map(j => '• '+j.nome).join('<br>');
-        html += '</div>';
+    function compartilharWhatsApp() {
+      if (!ultimoSorteio) return alert('Faça um sorteio primeiro.');
+      let msg = '⚽ *Sorteio Athletic Park* ⚽\n\n';
+      ultimoSorteio.forEach((t, i) => {
+        msg += `*Time ${String.fromCharCode(65+i)}:*\n`;
+        t.forEach(j => { msg += `• ${j.nome}\n`; });
+        msg += '\n';
       });
-      document.getElementById('resultado-festival').innerHTML = html;
+      const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      window.open(url, '_blank');
     }
 
-    // ========== FREQUÊNCIA (Firestore - presença manual com calendário) ==========
+    function salvarSorteio() {
+      if (!ultimoSorteio) return alert('Faça um sorteio primeiro.');
+      const hoje = new Date().toISOString().slice(0,10);
+      const registro = {
+        data: hoje,
+        times: ultimoSorteio.map(t => t.map(j => j.nome))
+      };
+      db.collection('historico').doc('sorteios').set({
+        lista: firebase.firestore.FieldValue.arrayUnion(registro)
+      }, { merge: true }).then(() => {
+        alert('✅ Sorteio salvo no histórico!');
+      }).catch(err => alert('Erro: ' + err.message));
+    }
+
+    // ========== FREQUÊNCIA ==========
     function mostrarPresenca() {
       const container = document.getElementById('presenca-container');
       if (Object.keys(usuarios).length === 0) {
@@ -421,18 +554,18 @@
       }
       const hoje = new Date().toISOString().slice(0,10);
       let html = '<h3>✅ Marcar presença</h3>';
-      html += '<label style="font-size:13px;color:#334155;">Data do jogo:</label>';
+      html += '<label style="font-size:13px;color:var(--text-sec);">Data do jogo:</label>';
       html += '<input type="date" id="presenca-data" value="'+hoje+'" style="margin-bottom:12px;">';
-      html += '<p style="font-size:12px;color:#64748b;margin-bottom:8px;">Marque quem veio:</p>';
+      html += '<p style="font-size:12px;color:var(--text-sec);margin-bottom:8px;">Marque quem veio:</p>';
       for (const [nome, info] of Object.entries(usuarios)) {
         const jaMarcado = info.datas.includes(hoje);
-        html += `<label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;">
+        html += `<label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;">
           <input type="checkbox" class="presenca-check" value="${esc(nome)}" ${jaMarcado ? 'checked' : 'checked'}>
-          <span>${nome}</span><small style="color:#94a3b8;margin-left:auto;">${info.datas.length}x</small>
+          <span>${nome}</span><small style="color:var(--text-sec);margin-left:auto;">${info.datas.length}x</small>
         </label>`;
       }
       html += `<button onclick="confirmarPresenca()" class="btn-primary" style="margin-top:12px;">✅ Confirmar presença</button>`;
-      html += '<div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;"><h4 style="margin-bottom:8px;">📅 Histórico</h4>'+historicoHTML()+'</div>';
+      html += '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);"><h4 style="margin-bottom:8px;">📅 Histórico</h4>'+historicoHTML()+'</div>';
       container.innerHTML = html;
       container.style.display = 'block';
     }
@@ -443,15 +576,15 @@
         info.datas.forEach(d => { porData[d] = porData[d] || []; porData[d].push(nome); });
       }
       const datas = Object.keys(porData).sort().reverse();
-      if (datas.length === 0) return '<p style="font-size:12px;color:#94a3b8;">Nenhuma presença registrada ainda.</p>';
+      if (datas.length === 0) return '<p style="font-size:12px;color:var(--text-sec);">Nenhuma presença registrada ainda.</p>';
       return datas.map(d => {
         const nomes = porData[d];
         return `<div class="historico-item">
           <div style="flex:1;min-width:0;">
             <strong style="font-size:14px;">📅 ${formatarData(d)}</strong><br>
-            <span style="font-size:12px;color:#64748b;">${nomes.length}x — ${nomes.join(', ')}</span>
+            <span style="font-size:12px;color:var(--text-sec);">${nomes.length}x — ${nomes.join(', ')}</span>
           </div>
-          <button class="btn-excluir-data" onclick="excluirPresenca('${d}')">🗑️ Excluir dia</button>
+          <button class="btn-excluir-data" onclick="excluirPresenca('${d}')">🗑️</button>
         </div>`;
       }).join('');
     }
@@ -463,7 +596,7 @@
 
     function excluirPresenca(data) {
       const nomes = Object.entries(usuarios).filter(([n,i]) => i.datas.includes(data)).map(([n]) => n);
-      if (!confirm('Excluir presença de ' + formatarData(data) + '?\n\nIsso vai subtrair 1 da frequência de:\n' + nomes.join(', ') + '\n\nEssa ação não pode ser desfeita.')) return;
+      if (!confirm('Excluir presença de ' + formatarData(data) + '?')) return;
       const batch = db.batch();
       Object.keys(usuarios).forEach(nome => {
         if (usuarios[nome].datas.includes(data)) {
@@ -471,7 +604,7 @@
         }
       });
       batch.commit().then(() => {
-        alert('✅ Presença de ' + formatarData(data) + ' excluída!\nFrequência de ' + nomes.length + ' jogador(es) subtraída.');
+        alert('✅ Presença excluída!');
         mostrarPresenca();
       }).catch(err => alert('Erro: ' + err.message));
     }
@@ -486,13 +619,13 @@
         batch.update(db.collection('jogadores').doc(nome), { datas: firebase.firestore.FieldValue.arrayUnion(data) });
       });
       batch.commit().then(() => {
-        alert('✅ Presença marcada para ' + marcados.length + ' jogador(es) em ' + formatarData(data));
+        alert('✅ Presença marcada para ' + marcados.length + ' jogador(es)!');
         document.getElementById('presenca-container').innerHTML = '';
         document.getElementById('presenca-container').style.display = 'none';
       }).catch(err => alert('Erro: ' + err.message));
     }
 
-    // ========== RACHÃO (sorteio livre) ==========
+    // ========== RACHÃO ==========
     let rachaJogadores = [];
 
     function addRachaName() {
@@ -513,12 +646,12 @@
     function renderRachaList() {
       const div = document.getElementById('lista-racha');
       if (rachaJogadores.length === 0) {
-        div.innerHTML = '<p style="font-size:13px;color:#94a3b8;">Nenhum nome adicionado.</p>';
+        div.innerHTML = '<p style="font-size:13px;color:var(--text-sec);">Nenhum nome adicionado.</p>';
         return;
       }
-      div.innerHTML = rachaJogadores.map(nome => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+      div.innerHTML = rachaJogadores.map(nome => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
         <span>${nome}</span>
-        <button onclick="removeRachaName('${esc(nome)}')" style="width:auto;padding:4px 8px;background:#fee2e2;color:#b91c1c;font-size:12px;margin:0;">✕</button>
+        <button onclick="removeRachaName('${esc(nome)}')" style="width:auto;padding:4px 8px;background:var(--danger);color:var(--danger-text);font-size:12px;margin:0;">✕</button>
       </div>`).join('');
     }
 
@@ -537,9 +670,6 @@
         html += `<div class="team-box"><strong>Time ${String.fromCharCode(65+i)}</strong><br>${t.map(j => '• '+j.nome).join('<br>')}</div>`;
       });
       document.getElementById('resultado-racha').innerHTML = html;
-      rachaJogadores = [];
-      renderRachaList();
-      document.getElementById('racha-nome').value = '';
     }
 
     function limparRacha() {
@@ -553,21 +683,195 @@
       if (e.key === 'Enter') addRachaName();
     });
 
+    // ========== SORTEIO FESTIVAL ==========
+    function sorteioFestival() {
+      const selecionados = [...document.querySelectorAll('#lista-festival input:checked')].map(cb => cb.value);
+      if (selecionados.length < 2) return alert('Selecione pelo menos 2.');
+      const porTime = parseInt(document.getElementById('festival-por-time').value);
+      const lista = selecionados.map(n => ({nome: n, nota: usuarios[n].nota}));
+      const ordenados = [...lista].sort((a,b) => b.nota - a.nota);
+      const nTimes = Math.ceil(lista.length / porTime);
+      const times = Array.from({length: nTimes}, () => []);
+      ordenados.forEach((j, idx) => times[idx % nTimes].push(j));
+      let html = '';
+      times.forEach((t, i) => {
+        const media = (t.reduce((s,j) => s + j.nota, 0) / t.length).toFixed(1);
+        html += `<div class="team-box"><strong>Time ${String.fromCharCode(65+i)}</strong> <small>(média ${media})</small><br>`;
+        html += t.map(j => '• '+j.nome).join('<br>');
+        html += '</div>';
+      });
+      document.getElementById('resultado-festival').innerHTML = html;
+    }
+    // ========== CAMPEONATO + MVP ==========
+    function renderCampeonato() {
+      // Tabela de classificação (baseada em pontos das rodadas)
+      const pontos = {};
+      Object.keys(usuarios).forEach(n => pontos[n] = { pts: 0, v: 0, e: 0, d: 0, gols: 0 });
+      rodadasCampeonato.forEach(r => {
+        if (r.placar) {
+          Object.entries(r.placar).forEach(([nome, info]) => {
+            if (!pontos[nome]) pontos[nome] = { pts: 0, v: 0, e: 0, d: 0, gols: 0 };
+            pontos[nome].gols += info.gols || 0;
+            pontos[nome].pts += (info.gols || 0) * 2; // 2 pts por gol
+            if (info.resultado === 'v') { pontos[nome].v++; pontos[nome].pts += 3; }
+            if (info.resultado === 'e') { pontos[nome].e++; pontos[nome].pts += 1; }
+            if (info.resultado === 'd') { pontos[nome].d++; }
+          });
+        }
+        if (r.mvp) {
+          if (!pontos[r.mvp]) pontos[r.mvp] = { pts: 0, v: 0, e: 0, d: 0, gols: 0 };
+          pontos[r.mvp].pts += 5; // bônus MVP
+        }
+      });
+      
+      const ranking = Object.entries(pontos).sort((a,b) => b[1].pts - a[1].pts);
+      let html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
+      html += '<tr style="background:var(--primary);color:#fff;"><th style="padding:8px;text-align:left;">#</th><th style="padding:8px;text-align:left;">Jogador</th><th style="padding:8px;">V</th><th style="padding:8px;">E</th><th style="padding:8px;">D</th><th style="padding:8px;">Gols</th><th style="padding:8px;">Pts</th></tr>';
+      ranking.forEach(([n, p], i) => {
+        const medalha = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+        html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:6px;">${medalha}</td><td style="padding:6px;">${n}</td><td style="padding:6px;text-align:center;">${p.v}</td><td style="padding:6px;text-align:center;">${p.e}</td><td style="padding:6px;text-align:center;">${p.d}</td><td style="padding:6px;text-align:center;">${p.gols}</td><td style="padding:6px;text-align:center;font-weight:600;">${p.pts}</td></tr>`;
+      });
+      html += '</table>';
+      document.getElementById('tabela-campeonato').innerHTML = html;
+      
+      // Formulário de placar
+      const nomes = Object.keys(usuarios);
+      let placarHtml = '<p style="font-size:12px;color:var(--text-sec);margin-bottom:8px;">Registre gols de cada jogador na rodada:</p>';
+      placarHtml += nomes.map(n => `<div class="placar-input"><span style="flex:1;">${n}</span><input type="number" id="gols-${esc(n)}" min="0" value="0" placeholder="Gols"></div>`).join('');
+      placarHtml += '<button onclick="salvarPlacar()" class="btn-primary">💾 Salvar Placar</button>';
+      document.getElementById('placar-form').innerHTML = placarHtml;
+      
+      // MVP
+      let mvpHtml = '<select id="mvp-select"><option value="">Selecione o MVP da rodada</option>';
+      mvpHtml += nomes.map(n => `<option value="${esc(n)}">${n}</option>`).join('');
+      mvpHtml += '</select><button onclick="salvarMVP()" class="btn-primary">⭐ Definir MVP</button>';
+      document.getElementById('mvp-form').innerHTML = mvpHtml;
+      
+      // Últimas rodadas
+      const ultimas = rodadasCampeonato.slice(-10).reverse();
+      document.getElementById('lista-rodadas').innerHTML = ultimas.length === 0 
+        ? '<p style="color:var(--text-sec);">Nenhuma rodada registrada.</p>'
+        : ultimas.map(r => {
+            let txt = `📅 ${formatarData(r.data)}`;
+            if (r.mvp) txt += ` — ⭐ MVP: ${r.mvp}`;
+            if (r.placar) {
+              const goleadores = Object.entries(r.placar).filter(([n,i]) => i.gols > 0).map(([n,i]) => `${n} (${i.gols}g)`).join(', ');
+              if (goleadores) txt += `<br><small style="color:var(--text-sec);">Gols: ${goleadores}</small>`;
+            }
+            return `<div class="historico-item"><div style="flex:1;">${txt}</div><button class="btn-excluir-data" onclick="excluirRodada('${r.data}')">🗑️</button></div>`;
+          }).join('');
+    }
+
+    function salvarPlacar() {
+      const placar = {};
+      Object.keys(usuarios).forEach(n => {
+        const gols = parseInt(document.getElementById('gols-' + n.replace(/['\\]/g, "\\$&")).value) || 0;
+        if (gols > 0) placar[n] = { gols };
+      });
+      if (Object.keys(placar).length === 0) return alert('Registre pelo menos 1 gol.');
+      const hoje = new Date().toISOString().slice(0,10);
+      db.collection('historico').doc('rodadas').set({
+        lista: firebase.firestore.FieldValue.arrayUnion({ data: hoje, placar })
+      }, { merge: true }).then(() => {
+        alert('✅ Placar salvo!');
+        renderCampeonato();
+      }).catch(err => alert('Erro: ' + err.message));
+    }
+
+    function salvarMVP() {
+      const mvp = document.getElementById('mvp-select').value;
+      if (!mvp) return alert('Selecione o MVP.');
+      const hoje = new Date().toISOString().slice(0,10);
+      db.collection('historico').doc('rodadas').set({
+        lista: firebase.firestore.FieldValue.arrayUnion({ data: hoje, mvp })
+      }, { merge: true }).then(() => {
+        alert('⭐ MVP definido!');
+        renderCampeonato();
+      }).catch(err => alert('Erro: ' + err.message));
+    }
+
+    function excluirRodada(data) {
+      if (!confirm('Excluir rodada de ' + formatarData(data) + '?')) return;
+      db.collection('historico').doc('rodadas').get().then(doc => {
+        if (!doc.exists) return;
+        const lista = (doc.data().lista || []).filter(r => r.data !== data);
+        db.collection('historico').doc('rodadas').set({ lista }).then(() => {
+          alert('✅ Rodada excluída!');
+          renderCampeonato();
+        });
+      });
+    }
+
+    // ========== EXPORTAR DADOS ==========
+    function exportarJSON() {
+      const dados = {
+        jogadores: usuarios,
+        historicoSorteios,
+        rodadasCampeonato,
+        exportadoEm: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'athletic-park-backup-' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportarCSV() {
+      let csv = 'Nome,Posição,Nota,Frequência,Observação\n';
+      Object.entries(usuarios).forEach(([n, i]) => {
+        csv += `"${n}","${i.posicao}",${i.nota},${i.datas.length},"${i.obs || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'athletic-park-jogadores.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ========== NOTIFICAÇÃO DE DOMINGO ==========
+    function toggleNotificacao() {
+      const ativo = document.getElementById('notif-domingo').checked;
+      localStorage.setItem('notifDomingo', ativo ? '1' : '0');
+      if (ativo && 'Notification' in window) {
+        Notification.requestPermission().then(p => {
+          if (p === 'granted') {
+            alert('✅ Notificação ativada! Você receberá um lembrete todo domingo às 9h.');
+            agendarNotificacao();
+          } else {
+            alert('Permissão negada. Habilite nas configurações do navegador.');
+          }
+        });
+      } else {
+        alert('Notificação desativada.');
+      }
+    }
+
+    function agendarNotificacao() {
+      // Verifica todo domingo às 9h
+      setInterval(() => {
+        const agora = new Date();
+        if (agora.getDay() === 0 && agora.getHours() === 9 && agora.getMinutes() === 0) {
+          if (Notification.permission === 'granted') {
+            new Notification('⚽ Athletic Park', { body: 'Bora marcar presença pro jogo de hoje!', icon: '/icon-192.png' });
+          }
+        }
+      }, 60000);
+    }
+
+    if (localStorage.getItem('notifDomingo') === '1') {
+      document.getElementById('notif-domingo').checked = true;
+      if ('Notification' in window && Notification.permission === 'granted') agendarNotificacao();
+    }
+
     // ========== REMOVER BADGE NETLIFY ==========
     function removerBadgeNetlify() {
-      const seletores = [
-        '[data-netlify="true"]',
-        '.netlify-badge', '#netlify-badge',
-        '.netlify-button', '.netlify-banner',
-        'footer[class*="netlify"]', '#netlify-redirect',
-        'div[id*="netlify"]', '.netlify-fingerprint',
-        '#nf-banner', '.nf-banner',
-        '[class*="powered"]', '[id*="Powered"]',
-        '[class*="Powered"]', '[id*="powered"]'
-      ];
-      seletores.forEach(sel => {
-        document.querySelectorAll(sel).forEach(el => el.remove());
-      });
+      const seletores = ['[data-netlify="true"]','.netlify-badge','#netlify-badge','.netlify-button','.netlify-banner','footer[class*="netlify"]','#netlify-redirect','div[id*="netlify"]','.netlify-fingerprint','#nf-banner','.nf-banner','[class*="powered"]','[id*="Powered"]','[class*="Powered"]','[id*="powered"]'];
+      seletores.forEach(sel => document.querySelectorAll(sel).forEach(el => el.remove()));
     }
     removerBadgeNetlify();
     setTimeout(removerBadgeNetlify, 500);
@@ -576,14 +880,12 @@
     const observer = new MutationObserver(removerBadgeNetlify);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // ========== REGISTRO DO SERVICE WORKER (PWA) ==========
+    // ========== SERVICE WORKER (PWA) ==========
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js')
-        .then(reg => console.log('Service Worker registrado com sucesso!'))
-        .catch(err => console.log('Erro ao registrar Service Worker:', err));
+        .then(reg => console.log('Service Worker registrado!'))
+        .catch(err => console.log('Erro SW:', err));
     }
   </script>
 </body>
 </html>
-</artifact>
-
