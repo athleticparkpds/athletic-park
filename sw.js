@@ -1,5 +1,5 @@
 const CACHE_NAME = 'athletic-park-v1';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.json'];
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
       });
     }).catch(() => {
       if (event.request.mode === 'navigate') {
-        return caches.match('/index.html');
+        return caches.match('./index.html');
       }
     })
   );
